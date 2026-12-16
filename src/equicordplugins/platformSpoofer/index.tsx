@@ -178,8 +178,15 @@ export default definePlugin({
         {
             find: "#{intl::STATUS_MENU_LABEL}",
             replacement: {
-                match: /(popoutContainerRef:\i,scrollerRef:\i.{0,50}\}\))(?=\]|,\$self\.render\(\)\])/,
-                replace: "$1,$self.renderStatusMenu()"
+                match: /\}\)\}\),.{0,100}children:\[\i,\i,\i/,
+                replace: "$&,$self.renderStatusMenu()"
+            }
+        },
+        {
+            find: "#{intl::STATUS_MENU_LABEL}",
+            replacement: {
+                match: /\.TAKE_ACTION\),\i\(\)\},ref:\i\}\),\i,\i,\i,\i/,
+                replace: "$&,$self.renderStatusMenu()"
             }
         },
         {

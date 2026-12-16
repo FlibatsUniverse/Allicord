@@ -9,6 +9,7 @@ import "./styles.css";
 import { isPluginEnabled } from "@api/PluginManager";
 import { definePluginSettings } from "@api/Settings";
 import ErrorBoundary from "@components/ErrorBoundary";
+import { useUserAvatarURL } from "@plugins/editUsers/images";
 import showMeYourName from "@plugins/showMeYourName";
 import { Devs } from "@utils/constants";
 import definePlugin, { OptionType } from "@utils/types";
@@ -72,7 +73,7 @@ export default definePlugin({
             find: '"text":"locked"',
             replacement: {
                 match: /(?<=null==\i\?`<@\$\{(\i)\}>`:)`@\$\{(\i)\}`/,
-                replace: "$self.renderInputMention($2,$1)"
+                replace: "$self.renderInputMention({username:$2,userId:$1})"
             }
         }
     ],
@@ -82,6 +83,7 @@ export default definePlugin({
     renderUsername: ErrorBoundary.wrap(({ user, username, showMeYourNameMention }: { user: User, username: string, showMeYourNameMention: JSX.Element | null | undefined; }) => {
         const [isHovering, setIsHovering] = useState(false);
 
+        const avatarUrl = useUserAvatarURL(user, SelectedGuildStore.getGuildId(), 16, isHovering);
         const nameContent = isPluginEnabled(showMeYourName.name) && showMeYourNameMention
             ? showMeYourNameMention : <>{getUsernameString(username)}</>;
 
@@ -93,7 +95,7 @@ export default definePlugin({
             >
                 {user && (
                     <img
-                        src={user.getAvatarURL(SelectedGuildStore.getGuildId(), 16, isHovering)}
+                        src={avatarUrl}
                         className="vc-mentionAvatars-icon"
                         style={{ borderRadius: "50%" }}
                     />
@@ -103,7 +105,7 @@ export default definePlugin({
         );
     }, { noop: true }),
 
-    renderInputMention(username: string, userId: string) {
+    renderInputMention: ErrorBoundary.wrap(({ username, userId }: { username: string; userId: string; }) => {
         const user = UserStore.getUser(userId);
         if (!user) return getUsernameString(username);
         return (
@@ -116,7 +118,7 @@ export default definePlugin({
                 {getUsernameString(username)}
             </>
         );
-    },
+    }, { noop: true }),
 
     renderRoleIcon: ErrorBoundary.wrap(({ roleId, guildId }: { roleId: string, guildId: string; }) => {
         // Discord uses Role Mentions for uncached users because .... idk
