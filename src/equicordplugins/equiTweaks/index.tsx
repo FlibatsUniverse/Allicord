@@ -166,6 +166,12 @@ const settings = definePluginSettings({
         restartNeeded: true,
         default: false,
     },
+    removeChannelSuggestions: {
+        type: OptionType.BOOLEAN,
+        description: "Removes the Suggested channels category from the server sidebar",
+        restartNeeded: true,
+        default: false,
+    },
     showAllBadges: {
         type: OptionType.BOOLEAN,
         description: "Shows every profile badge instead of collapsing the rest behind +n",
@@ -211,7 +217,8 @@ export default definePlugin({
         EquicordDevs.secp192k1,
         EquicordDevs.tie,
         EquicordDevs.itzmeshadow999,
-        EquicordDevs.luqenov
+        EquicordDevs.luqenov,
+        EquicordDevs.lethied
     ],
     settings,
     contextMenus: {
@@ -252,7 +259,7 @@ export default definePlugin({
         },
         // Remove Activity Section above Member List
         {
-            find: ".GLOBAL_FEED});",
+            find: ".getDebugImpressionCappingDisabled();",
             predicate: () => settings.store.removeActivitySection,
             replacement: {
                 match: /null==\i\|\|0.{0,100}VIEW_CHANNEL\)&&/,
@@ -372,10 +379,18 @@ export default definePlugin({
             predicate: () => settings.store.noOnboarding
         },
         {
-            find: "UserProfileBadgeListRows",
+            find: '"placeholder-channel-id"',
             replacement: {
-                match: /let (\i)=\i&&!\i(?=,\i=\1\?Math\.max\()/,
-                replace: "let $1=!1"
+                match: /let\{selectedChannel:\i,activeJoinedRelevantThreads:\i\}.{0,30}\.GUILD_DIRECTORY\|\|/,
+                replace: "return false;$&"
+            },
+            predicate: () => settings.store.removeChannelSuggestions
+        },
+        {
+            find: '"UserProfileBadgeList"',
+            replacement: {
+                match: /(?<=let \i=)(\i)(\?0:Math\.max\(.{0,40}?return \i=)\1/,
+                replace: "!0$2!0"
             },
             predicate: () => settings.store.showAllBadges
         },
