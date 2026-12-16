@@ -81,7 +81,7 @@ const settings = definePluginSettings({
         type: OptionType.SELECT,
         description: "Badge API Provider",
         options: [
-            { label: "Aerolith API", value: "allicord", default: true },
+            { label: "Monolith API", value: "allicord", default: true },
             { label: "Custom", value: "custom" }
         ],
         componentProps: {
