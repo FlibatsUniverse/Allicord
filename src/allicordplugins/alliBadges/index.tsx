@@ -122,7 +122,7 @@ const settings = definePluginSettings({
 });
 
 // Allicord's own badges come first, then flibatsuniverse, then other client mods in the order listed above
-const kindOrder = ["developer", "contributor", "allidroid", "donor", "bot", "flibatsuniverse"];
+const kindOrder = ["developer", "contributor", "allidroid", "donor", "custom", "bot", "flibatsuniverse"];
 
 function badgeRank({ mod, kind }: UserBadge) {
     if (mod === "allicord") {
